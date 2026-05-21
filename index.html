@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>520 快乐 - 月亮代表我的心</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0d0d1a 0%, #1a1a2e 50%, #16213e 100%);
+      overflow: hidden;
+      font-family: 'Georgia', 'Microsoft YaHei', serif;
+      color: #fff;
+    }
+
+    /* 星空背景 */
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* 花瓣容器 */
+    #petals-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      font-size: 20px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg) translateX(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg) translateX(100px);
+        opacity: 0.3;
+      }
+    }
+
+    /* 音乐按钮 */
+    #music-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(255, 105, 180, 0.3);
+      border: 2px solid #ff69b4;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #music-btn:hover {
+      background: rgba(255, 105, 180, 0.6);
+      transform: scale(1.1);
+    }
+
+    #music-btn.playing {
+      animation: music-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes music-pulse {
+      0%, 100% {
+        box-shadow: 0 0 10px #ff69b4;
+      }
+      50% {
+        box-shadow: 0 0 25px #ff69b4, 0 0 40px #ff69b4;
+      }
+    }
+
+    /* 主容器 */
+    .main-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* 日期显示 */
+    .date-display {
+      font-size: 2rem;
+      color: #ffb6c1;
+      text-shadow: 0 0 10px #ff69b4;
+      margin-bottom: 30px;
+      letter-spacing: 5px;
+    }
+
+    /* 心形容器 - overflow: visible 确保放大时不被截断 */
+    .heart-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      cursor: pointer;
+      overflow: visible;
+      transition: transform 0.3s ease;
+    }
+
+    .heart-container:hover {
+      transform: scale(1.1);
+    }
+
+    /* SVG 心形 */
+    .heart-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .heart-shape {
+      transform-origin: center center;
+      animation: heartbeat 1.5s ease-in-out infinite;
+      fill: url(#heart-gradient);
+      filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.8));
+    }
+
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: scale(1);
+      }
+      15% {
+        transform: scale(1.15);
+      }
+      30% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.15);
+      }
+      60% {
+        transform: scale(1);
+      }
+    }
+
+    /* 情话区域 */
+    .love-text-container {
+      margin-top: 40px;
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .love-text {
+      font-size: 1.5rem;
+      line-height: 1.8;
+      color: #ffb6c1;
+      text-shadow: 0 0 5px rgba(255, 182, 193, 0.5);
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 打字机光标 */
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.5em;
+      background: #ff69b4;
+      margin-left: 5px;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* 按钮样式 */
+    .next-btn {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #ff69b4, #ff1493);
+      border: none;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(255, 105, 180, 0.4);
+    }
+
+    .next-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(255, 105, 180, 0.6);
+    }
+
+    .next-btn:active {
+      transform: translateY(-1px);
+    }
+
+    /* 爱心粒子 Canvas */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .date-display {
+        font-size: 1.5rem;
+      }
+
+      .heart-container {
+        width: 150px;
+        height: 150px;
+      }
+
+      .love-text {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 星空背景 Canvas -->
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- 花瓣容器 -->
+  <div id="petals-container"></div>
+
+  <!-- 爱心粒子 Canvas -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- 音乐按钮 -->
+  <button id="music-btn" title="播放/暂停音乐">🎵</button>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+    <!-- 日期显示 -->
+    <div class="date-display">2026.05.20</div>
+
+    <!-- 心形 -->
+    <div class="heart-container" id="heart">
+      <svg class="heart-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heart-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff69b4"/>
+            <stop offset="50%" style="stop-color:#ff1493"/>
+            <stop offset="100%" style="stop-color:#c71585"/>
+          </linearGradient>
+        </defs>
+        <path class="heart-shape" d="M50 88.4
+                 C50 88.4 95 55.4 95 30.6
+                 C95 13.7 81.3 0 64.4 0
+                 C53.1 0 43.1 6.1 37.5 15.4
+                 C31.9 6.1 21.9 0 10.6 0
+                 C-6.3 0 -20 13.7 -20 30.6
+                 C-20 55.4 25 88.4 50 88.4Z"/>
+      </svg>
+    </div>
+
+    <!-- 情话区域 -->
+    <div class="love-text-container">
+      <div class="love-text">
+        <span id="typewriter"></span><span class="cursor"></span>
+      </div>
+      <button class="next-btn" id="next-btn">再说一句</button>
+    </div>
+  </div>
+
+  <!-- 背景音乐：Web Audio API 生成浪漫钢琴曲 -->
+  <!-- 月亮代表我的心 主旋律 -->
+
+  <script>
+    // ==================== 配置 ====================
+    const CONFIG = {
+      petalCount: 50,
+      starCount: 200,
+      typewriterSpeed: 100,
+      loveQuotes: [
+        "月亮代表我的心，你代表我的全世界。",
+        "遇见你，是我今生最美的意外。",
+        "愿得一人心，白首不相离。",
+        "你是年少的欢喜，喜欢的少年是你。",
+        "春风十里不如你，梦里梦外都是你。",
+        "执子之手，与子偕老。",
+        "山河远阔，人间星河，无一是你，无一不是你。",
+        "余生很长，有你足矣。",
+        "你是我所有的少女情怀和心之所向。",
+        "520，我爱你，一生一世。"
+      ]
+    };
+
+    // ==================== 星空背景 ====================
+    class StarField {
+      constructor() {
+        this.canvas = document.getElementById('stars-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.stars = [];
+        this.resize();
+        this.init();
+        window.addEventListener('resize', () => this.resize());
+        this.animate();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      init() {
+        for (let i = 0; i < CONFIG.starCount; i++) {
+          this.stars.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            size: Math.random() * 2 + 0.5,
+            opacity: Math.random(),
+            speed: Math.random() * 0.02 + 0.01
+          });
+        }
+      }
+
+      animate() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.stars.forEach(star => {
+          star.opacity += star.speed;
+          if (star.opacity > 1 || star.opacity < 0.2) {
+            star.speed = -star.speed;
+          }
+
+          this.ctx.beginPath();
+          this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+          this.ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+          this.ctx.fill();
+        });
+
+        requestAnimationFrame(() => this.animate());
+      }
+    }
+
+    // ==================== 花瓣飘落 ====================
+    class PetalFall {
+      constructor() {
+        this.container = document.getElementById('petals-container');
+        this.init();
+      }
+
+      init() {
+        for (let i = 0; i < CONFIG.petalCount; i++) {
+          this.createPetal();
+        }
+      }
+
+      createPetal() {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = Math.random() > 0.3 ? '🌹' : '🌸';
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        petal.style.animationDelay = (Math.random() * 5) + 's';
+        petal.style.fontSize = (Math.random() * 10 + 15) + 'px';
+        this.container.appendChild(petal);
+      }
+    }
+
+    // ==================== 爱心粒子 ====================
+    class HeartParticles {
+      constructor() {
+        this.canvas = document.getElementById('particles-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.animate();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      emit(x, y) {
+        for (let i = 0; i < 20; i++) {
+          this.particles.push({
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 10,
+            vy: (Math.random() - 0.5) * 10 - 5,
+            size: Math.random() * 8 + 4,
+            life: 1,
+            decay: Math.random() * 0.02 + 0.02
+          });
+        }
+      }
+
+      animate() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.particles = this.particles.filter(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.2; // 重力
+          p.life -= p.decay;
+
+          if (p.life > 0) {
+            // 绘制爱心动画
+            this.drawHeart(p.x, p.y, p.size * p.life, p.life);
+            return true;
+          }
+          return false;
+        });
+
+        requestAnimationFrame(() => this.animate());
+      }
+
+      drawHeart(x, y, size, opacity) {
+        this.ctx.save();
+        this.ctx.translate(x, y);
+        this.ctx.scale(size / 20, size / 20);
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, -5);
+        this.ctx.bezierCurveTo(5, -10, 15, -5, 15, 5);
+        this.ctx.bezierCurveTo(15, 15, 0, 25, 0, 25);
+        this.ctx.bezierCurveTo(0, 25, -15, 15, -15, 5);
+        this.ctx.bezierCurveTo(-15, -5, -5, -10, 0, -5);
+        this.ctx.fillStyle = `rgba(255, 105, 180, ${opacity})`;
+        this.ctx.fill();
+        this.ctx.restore();
+      }
+    }
+
+    // ==================== 打字机效果 ====================
+    class Typewriter {
+      constructor() {
+        this.element = document.getElementById('typewriter');
+        this.quotes = CONFIG.loveQuotes;
+        this.currentIndex = 0;
+        this.isTyping = false;
+        this.currentText = '';
+        this.charIndex = 0;
+        this.type();
+      }
+
+      type() {
+        if (this.isTyping) return;
+
+        const quote = this.quotes[this.currentIndex];
+        this.isTyping = true;
+        this.charIndex = 0;
+        this.currentText = '';
+
+        const typeChar = () => {
+          if (this.charIndex < quote.length) {
+            this.currentText += quote[this.charIndex];
+            this.element.textContent = this.currentText;
+            this.charIndex++;
+            setTimeout(typeChar, CONFIG.typewriterSpeed);
+          } else {
+            this.isTyping = false;
+          }
+        };
+
+        typeChar();
+      }
+
+      next() {
+        this.currentIndex = (this.currentIndex + 1) % this.quotes.length;
+        this.element.textContent = '';
+        setTimeout(() => this.type(), 100);
+      }
+    }
+
+    // ==================== 音乐控制 - Web Audio API 浪漫钢琴曲 ====================
+    class MusicController {
+      constructor() {
+        this.audioCtx = null;
+        this.isPlaying = false;
+        this.currentNote = 0;
+        this.nextNoteTime = 0;
+        this.timerID = null;
+        this.btn = document.getElementById('music-btn');
+        this.gainNode = null;
+        this.init();
+      }
+
+      // 月亮代表我的心 - 简谱旋律 (C 大调)
+      // 你问我爱你有多深 我爱你有几分
+      getMelody() {
+        return [
+          // 第一句：你问我爱你有多深
+          { note: 'C4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          // 第二句：我爱你有几分
+          { note: 'C4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'C4', duration: 0.5 }, { note: 'A3', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          // 第三句：我的情也真
+          { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          // 第四句：我的爱也真
+          { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          // 第五句：月亮代表我的心
+          { note: 'C4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+          { note: 'C4', duration: 1.5 },
+          // 间奏后重复
+          { note: 'C4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          { note: 'C4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'C4', duration: 0.5 }, { note: 'A3', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+          { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'C4', duration: 0.5 },
+          { note: 'D4', duration: 1 },
+          { note: 'C4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+          { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+          { note: 'C4', duration: 2 },
+        ];
+      }
+
+      getFrequency(note) {
+        const notes = {
+          'A3': 220.00, 'C4': 261.63, 'D4': 293.66, 'E4': 329.63,
+          'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'C5': 523.25
+        };
+        return notes[note] || 261.63;
+      }
+
+      init() {
+        this.btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggle();
+        });
+      }
+
+      playTone(frequency, startTime, duration) {
+        const osc = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
+
+        // 使用正弦波 + 三角波混合，更柔和的钢琴音色
+        osc.type = 'triangle';
+        osc.frequency.value = frequency;
+
+        // ADSR 包络 - 模拟钢琴
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(0.3, startTime + 0.02); // Attack
+        gain.gain.exponentialRampToValueAtTime(0.2, startTime + 0.1); // Decay
+        gain.gain.exponentialRampToValueAtTime(0.15, startTime + duration * 0.7); // Sustain
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration); // Release
+
+        osc.connect(gain);
+        gain.connect(this.gainNode);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+
+      // 添加和弦伴奏
+      playChord(rootFreq, startTime, duration) {
+        const intervals = [0, 4, 7]; // 大三和弦
+        const ratios = [1, 1.2599, 1.4983]; // 大三和弦频率比
+
+        intervals.forEach((_, i) => {
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.value = rootFreq * ratios[i] * 0.5; // 低八度
+
+          gain.gain.setValueAtTime(0, startTime);
+          gain.gain.linearRampToValueAtTime(0.08, startTime + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(this.gainNode);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        });
+      }
+
+      scheduleNote() {
+        if (!this.isPlaying) return;
+
+        const melody = this.getMelody();
+        const tempo = 0.4; // 速度
+
+        while (this.nextNoteTime < this.audioCtx.currentTime + 0.1) {
+          const noteData = melody[this.currentNote];
+          const freq = this.getFrequency(noteData.note);
+          const duration = noteData.duration * tempo;
+
+          // 弹奏旋律音符
+          this.playTone(freq, this.nextNoteTime, duration);
+
+          // 每两拍加一个和弦
+          if (this.currentNote % 4 === 0) {
+            const chordRoot = this.getChordRoot(noteData.note);
+            this.playChord(this.getFrequency(chordRoot), this.nextNoteTime, duration * 2);
+          }
+
+          this.nextNoteTime += duration;
+          this.currentNote = (this.currentNote + 1) % melody.length;
+        }
+
+        this.timerID = setTimeout(() => this.scheduleNote(), 50);
+      }
+
+      getChordRoot(note) {
+        const chordMap = {
+          'C4': 'C4', 'D4': 'G4', 'E4': 'C4', 'F4': 'F4',
+          'G4': 'G4', 'A3': 'F4', 'A4': 'C4'
+        };
+        return chordMap[note] || 'C4';
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.pause();
+        } else {
+          this.play();
+        }
+      }
+
+      play() {
+        if (!this.audioCtx) {
+          this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          this.gainNode = this.audioCtx.createGain();
+          this.gainNode.connect(this.audioCtx.destination);
+          this.gainNode.gain.value = 0.5;
+        }
+
+        if (this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+
+        this.isPlaying = true;
+        this.currentNote = 0;
+        this.nextNoteTime = this.audioCtx.currentTime + 0.1;
+        this.scheduleNote();
+
+        this.onPlay();
+      }
+
+      pause() {
+        this.isPlaying = false;
+        if (this.timerID) {
+          clearTimeout(this.timerID);
+          this.timerID = null;
+        }
+
+        this.onPause();
+      }
+
+      onPlay() {
+        this.btn.classList.add('playing');
+        this.btn.textContent = '⏸️';
+      }
+
+      onPause() {
+        this.btn.classList.remove('playing');
+        this.btn.textContent = '🎵';
+      }
+    }
+
+    // ==================== 初始化 ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 初始化所有效果
+      new StarField();
+      new PetalFall();
+      const particles = new HeartParticles();
+      const typewriter = new Typewriter();
+      new MusicController();
+
+      // 心形点击事件
+      const heart = document.getElementById('heart');
+      heart.addEventListener('click', (e) => {
+        const rect = heart.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        particles.emit(x, y);
+        typewriter.next();
+      });
+
+      // 下一句按钮
+      document.getElementById('next-btn').addEventListener('click', (e) => {
+        const rect = e.target.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        particles.emit(x, y);
+        typewriter.next();
+      });
+    });
+  </script>
+</body>
+</html>

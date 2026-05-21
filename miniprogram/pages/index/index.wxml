@@ -1,0 +1,42 @@
+<view class="page">
+  <!-- 星空背景 Canvas -->
+  <canvas type="2d" id="starsCanvas" class="stars-canvas"></canvas>
+
+  <!-- 花瓣飘落 -->
+  <view class="petals-container">
+    <text
+      wx:for="{{petals}}"
+      wx:key="index"
+      class="petal"
+      style="left:{{item.left}}rpx;animation-duration:{{item.duration}}s;animation-delay:{{item.delay}}s;font-size:{{item.size}}rpx;"
+    >{{item.emoji}}</text>
+  </view>
+
+  <!-- 爱心粒子 Canvas -->
+  <canvas type="2d" id="particlesCanvas" class="particles-canvas"></canvas>
+
+  <!-- 音乐按钮 -->
+  <view class="music-btn {{isPlaying ? 'playing' : ''}}" style="top:{{musicBtnTop}}px;" bindtap="toggleMusic">
+    🎵
+  </view>
+
+  <!-- 主容器 -->
+  <view class="main-container">
+    <!-- 日期 -->
+    <text class="date-display">2026.05.20</text>
+
+    <!-- 心形 -->
+    <view class="heart-container" bindtap="onHeartTap">
+      <view class="heart-shape"></view>
+    </view>
+
+    <!-- 情话 -->
+    <view class="love-text-container">
+      <view class="love-text">
+        <text class="love-text-content">{{displayText}}</text>
+        <text class="cursor">|</text>
+      </view>
+      <view class="next-btn" bindtap="onNextTap">再说一句</view>
+    </view>
+  </view>
+</view>
