@@ -297,4 +297,8 @@ Page({
     this.emitParticles(x, y);
     this.nextQuote();
   },
+
+  goEdit() {
+    wx.navigateTo({ url: '/pages/edit/edit' });
+  },
 });

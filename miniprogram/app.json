@@ -1,6 +1,8 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/edit/edit",
+    "pages/preview/preview"
   ],
   "window": {
     "navigationStyle": "custom",

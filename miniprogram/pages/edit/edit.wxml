@@ -1,0 +1,92 @@
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <view class="nav-bar" style="padding-top:{{statusBarHeight}}px;">
+    <view class="nav-back" bindtap="goBack">
+      <view class="nav-back-arrow"></view>
+    </view>
+    <text class="nav-title">定制卡片</text>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="title">定制你的 520 卡片</text>
+    <text class="subtitle">写下你想说的话</text>
+  </view>
+
+  <!-- 表单 -->
+  <view class="form">
+    <!-- 收信人 -->
+    <view class="form-item">
+      <text class="label">Ta 的名字</text>
+      <input
+        class="input"
+        placeholder="输入收信人的名字"
+        placeholder-class="placeholder"
+        value="{{toName}}"
+        bindinput="onToNameInput"
+        maxlength="20"
+      />
+    </view>
+
+    <!-- 情话 -->
+    <view class="form-item">
+      <text class="label">情话</text>
+      <textarea
+        class="textarea"
+        placeholder="写下你想对 Ta 说的话"
+        placeholder-class="placeholder"
+        value="{{message}}"
+        bindinput="onMessageInput"
+        maxlength="100"
+        auto-height
+      />
+      <text class="char-count">{{message.length}}/100</text>
+    </view>
+
+    <!-- 预设情话选择 -->
+    <view class="form-item">
+      <text class="label">或者选一句</text>
+      <view class="quotes-grid">
+        <view
+          wx:for="{{quotes}}"
+          wx:key="index"
+          class="quote-chip {{message === item ? 'selected' : ''}}"
+          bindtap="onQuoteSelect"
+          data-quote="{{item}}"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 署名 -->
+    <view class="form-item">
+      <text class="label">你的署名</text>
+      <input
+        class="input"
+        placeholder="你的名字 / 昵称"
+        placeholder-class="placeholder"
+        value="{{fromName}}"
+        bindinput="onFromNameInput"
+        maxlength="20"
+      />
+    </view>
+
+    <!-- 日期 -->
+    <view class="form-item">
+      <text class="label">日期</text>
+      <picker mode="date" value="{{date}}" bindchange="onDateChange">
+        <view class="date-picker">
+          <text>{{date}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 生成按钮 -->
+  <view class="generate-btn {{canGenerate ? '' : 'disabled'}}" bindtap="onGenerate">
+    生成卡片
+  </view>
+</view>

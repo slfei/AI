@@ -37,6 +37,7 @@
         <text class="cursor">|</text>
       </view>
       <view class="next-btn" bindtap="onNextTap">再说一句</view>
+      <view class="edit-btn" bindtap="goEdit">定制卡片</view>
     </view>
   </view>
 </view>

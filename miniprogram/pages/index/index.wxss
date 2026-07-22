@@ -2,7 +2,8 @@
   width: 100vw;
   height: 100vh;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: linear-gradient(to bottom, #0d0d1a 0%, #1a1a2e 50%, #16213e 100%);
 }
 
@@ -93,8 +94,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
-  padding: 40rpx;
+  min-height: 100vh;
+  padding: 40rpx 40rpx 60rpx;
+  box-sizing: border-box;
 }
 
 /* 日期 */
@@ -102,7 +104,7 @@
   font-size: 60rpx;
   color: #ffb6c1;
   text-shadow: 0 0 20rpx #ff69b4;
-  margin-bottom: 60rpx;
+  margin-bottom: 40rpx;
   letter-spacing: 10rpx;
 }
 
@@ -166,7 +168,7 @@
 
 /* 情话 */
 .love-text-container {
-  margin-top: 80rpx;
+  margin-top: 50rpx;
   text-align: center;
   width: 100%;
 }
@@ -199,17 +201,38 @@
 
 /* 按钮 */
 .next-btn {
-  margin-top: 40rpx;
+  margin-top: 50rpx;
   padding: 24rpx 60rpx;
   font-size: 30rpx;
   background: linear-gradient(135deg, #ff69b4, #ff1493);
   border-radius: 50rpx;
   color: white;
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   box-shadow: 0 10rpx 40rpx rgba(255, 105, 180, 0.4);
 }
 
 .next-btn:active {
   transform: scale(0.95);
   box-shadow: 0 5rpx 20rpx rgba(255, 105, 180, 0.3);
+}
+
+/* 定制卡片按钮 */
+.edit-btn {
+  margin-top: 32rpx;
+  padding: 20rpx 50rpx;
+  font-size: 28rpx;
+  background: transparent;
+  border: 2rpx solid rgba(255, 105, 180, 0.6);
+  border-radius: 50rpx;
+  color: #ffb6c1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.edit-btn:active {
+  background: rgba(255, 105, 180, 0.15);
+  transform: scale(0.95);
 }

@@ -47,7 +47,7 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.3.4",
+  "libVersion": "3.16.0",
   "appid": "wx41b5ab65e4122671",
   "projectname": "520-love-card",
   "condition": {},
